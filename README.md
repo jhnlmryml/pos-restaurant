@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The dashboard is usable without credentials using the verified reference-menu seed data. For persistence and authentication, create a Supabase project, run `supabase/migrations/202612030001_initial_schema.sql`, then run `supabase/seed.sql` in the SQL editor.
+The dashboard is usable without credentials using local demo state. For persistence and authentication, create a Supabase project, run `supabase/migrations/202612030001_initial_schema.sql`, then run `supabase/seed.sql` in the SQL editor. After seeding, apply `supabase/migrations/202612040001_pos_order_rpc.sql` and `supabase/migrations/202612040002_live_operations.sql` in order. The latter adds inventory availability and recipe links, order service-type/table synchronization, and adds the subscribed tables to the `supabase_realtime` publication.
 
 Copy `.env.example` to `.env.local` and set:
 
@@ -19,7 +19,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 ```
 
-Never expose `SUPABASE_SERVICE_ROLE_KEY` in client code. The migration includes normalized entities, constraints, indexes, enums, and role-aware RLS policies for the production integration layer. Connect Realtime subscriptions to `orders`, `payments`, and `dining_tables` when enabling the Supabase data adapter.
+Never expose `SUPABASE_SERVICE_ROLE_KEY` in client code. Create authenticated staff users with a `profiles` row and branch assignment so the role-aware RLS policies allow POS access. Realtime subscriptions use the Supabase publication for `products`, `categories`, `dining_tables`, `orders`, `order_items`, `inventory_items`, and `product_ingredients`; the live-operations migration adds these tables to the publication. Review the sample product-to-ingredient links in that migration and adapt them to the restaurant's actual recipes.
 
 ## Deploy to Vercel
 
